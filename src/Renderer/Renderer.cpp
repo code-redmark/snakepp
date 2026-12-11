@@ -1,9 +1,10 @@
 #include "Renderer.hpp"
 #include "../utils.hpp"
 
-void Renderer::initialize(const uint32_t width, const uint32_t height) {
+void Renderer::initialize(const uint32_t width, const uint32_t height, const uint8_t gridSize) {
     windowSize = glm::vec2(static_cast<float>(width), static_cast<float>(height));
-    
+    this->gridSize = gridSize;
+
     try {
         setupOpenGL();
     } catch (const std::exception& e) {
@@ -12,50 +13,51 @@ void Renderer::initialize(const uint32_t width, const uint32_t height) {
     }
 }
 
-void render(
-    GLFWwindow* window, 
-    const glm::vec2 apple, 
-    const std::vector<glm::vec2> snake
-);
+void Renderer::render(
+    GLFWwindow* window,
+    const glm::vec2& apple,
+    const std::vector<glm::vec2>& snake
+)
 {
     glfwPollEvents();
 
     glClearColor(bgColor.r, bgColor.g, bgColor.b, bgColor.a);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    // apple
+    const float cellWidth = windowSize.x / static_cast<float>(gridSize);
+    const float cellHeight = windowSize.y / static_cast<float>(gridSize);
+    const glm::vec2 rectangleSize{
+        mapRange(cellWidth * 0.8f, 0.0f, windowSize.x, 0.0f, 2.0f),
+        mapRange(cellHeight * 0.8f, 0.0f, windowSize.y, 0.0f, 2.0f)
+    };
+
+    // Apple
     drawRectangle(
-        {
-            apple.x * (windowSize.x / gridSize),
-            apple.y * (windowSize.y / gridSize)
+        glm::vec2{
+            mapRange(apple.x * cellWidth, 0.0f, windowSize.x, -1.0f, 1.0f),
+            mapRange(apple.y * cellHeight, 0.0f, windowSize.y, -1.0f, 1.0f)
         },
-        {
-            windowSize.x / (static_cast<int>(gridSize * 0.8f)),
-            windowSize.y / (static_cast<int>(gridSize * 0.8f)),
-        },
-        {
-            1.0, 0.0, 0.0, 1.0
-        }
+        rectangleSize,
+        glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}
     );
 
-    for (auto pos : snake) {
+    // Snake
+    for (std::size_t i = 0; i < snake.size(); ++i) {
+        const auto& pos = snake[i];
+        const glm::vec4 color = i == 0
+            ? glm::vec4{0.75f, 0.75f, 0.0f, 1.0f}
+            : glm::vec4{1.0f, 1.0f, 0.0f, 1.0f};
         drawRectangle(
-            {
-                apple.x * (windowSize.x / gridSize),
-                apple.y * (windowSize.y / gridSize)
+            glm::vec2{
+                mapRange(pos.x * cellWidth, 0.0f, windowSize.x, -1.0f, 1.0f),
+                mapRange(pos.y * cellHeight, 0.0f, windowSize.y, -1.0f, 1.0f)
             },
-            {
-                windowSize.x / (static_cast<int>(gridSize * 0.8f)),
-                windowSize.y / (static_cast<int>(gridSize * 0.8f)),
-            },
-            {
-                1.0, 1.0, 0.0, 1.0
-            }
+            rectangleSize,
+            color
         );
     }
-    
-    glfwSwapBuffers(window);
 
+    glfwSwapBuffers(window);
 }
 
 void Renderer::drawRectangle(glm::vec2 position, glm::vec2 size, glm::vec4 color) {    
@@ -166,5 +168,13 @@ void Renderer::createShaderProgram(const char* vertexShaderSource, const char* f
 
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
+}
+
+float mapRange(float value, float inMin, float inMax,
+               float outMin, float outMax)
+{
+    return outMin +
+        (value - inMin) / (inMax - inMin) *
+        (outMax - outMin);
 }
 

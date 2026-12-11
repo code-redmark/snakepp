@@ -49,6 +49,9 @@ void main() {
 class Renderer {
 
 private:
+    glm::vec2 windowSize;
+    uint8_t gridSize;
+
     glm::vec4 bgColor = glm::vec4(0.0f, 0.5f, 0.0f, 1.0f);
 
     GLuint VAO, VBO, EBO;
@@ -64,9 +67,11 @@ private:
 public:
     void render(
         GLFWwindow* window, 
-        const glm::vec2 apple, 
-        const std::vector<glm::vec2> snake
+        const glm::vec2& apple, 
+        const std::vector<glm::vec2>& snake
     );
 
-    void initialize(uint32_t width, uint32_t height);
+    void initialize(uint32_t width, uint32_t height, uint8_t gridSize);
 };
+
+float mapRange(float value, float inMin, float inMax, float outMin, float outMax);

@@ -4,16 +4,16 @@
 #include "../Renderer/Renderer.hpp"
 
 constexpr uint8_t gridSize = 20;
+constexpr glm::vec2 windowSize = { 800.f, 600.f };
 
 class Game {
     private:
         GLFWwindow *window;
-        glm::vec2 windowSize;
 
         bool isRunning;
 
         Logic logic;
-        const LogicOutput& state;
+        LogicOutput state;
 
         Renderer renderer;
 

@@ -10,7 +10,9 @@ int main() {
 
         while (snakeGame.IsRunning()) {
             snakeGame.update();
-            snakeGame.render();
+            if (snakeGame.IsRunning()) {
+                snakeGame.render();
+            }
         }
 
         snakeGame.shutdown();

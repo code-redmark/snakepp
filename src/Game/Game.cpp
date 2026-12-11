@@ -1,26 +1,35 @@
 #include "Game.hpp"
+#include "../utils.hpp"
 
 Game::Game() : isRunning(true) {}
 
 void Game::initialize() {
+    initializeWindow();
     logic.initialize(gridSize);
-    renderer.initialize(800.f, 600.f);
+    renderer.initialize(windowSize.x, windowSize.y, gridSize);
 }
 
 void Game::update() {
     state = logic.update(window);
+    if (state.gameOver) {
+        glfwSetWindowShouldClose(window, GLFW_TRUE);
+    }
 }
 
 void Game::render() {
+    if (!state.snake.has_value() || !state.apple.has_value()) {
+        SPP_THROW_ERROR("tried to render null state");
+    }
+
     renderer.render(
         window,
-        state.snake,
-        state.apple
+        state.apple.value(),
+        state.snake.value()
     );
 }
 
 bool Game::IsRunning() const {
-    return glfwWindowShouldClose(window);
+    return !glfwWindowShouldClose(window);
 }
 
 void Game::initializeWindow() {
