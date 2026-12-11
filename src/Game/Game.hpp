@@ -1,12 +1,23 @@
 #pragma once
 
+#include "../Logic/Logic.hpp"
 #include "../Renderer/Renderer.hpp"
 
- class Game {
+constexpr uint8_t gridSize = 20;
+
+class Game {
     private:
+        GLFWwindow *window;
+        glm::vec2 windowSize;
+
         bool isRunning;
+
+        Logic logic;
+        const LogicOutput& state;
+
         Renderer renderer;
 
+        void initializeWindow();
     public:
         Game();
         void initialize();
@@ -16,7 +27,8 @@
 
         bool IsRunning() const;
 
-        void shutdown() {
-            
-        }
+        void shutdown() {}
 };
+
+
+    

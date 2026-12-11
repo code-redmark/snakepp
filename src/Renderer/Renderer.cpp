@@ -5,7 +5,6 @@ void Renderer::initialize(const uint32_t width, const uint32_t height) {
     windowSize = glm::vec2(static_cast<float>(width), static_cast<float>(height));
     
     try {
-        initializeWindow();
         setupOpenGL();
     } catch (const std::exception& e) {
         SPP_LOG_ERROR("Renderer initialization failed: " << e.what());
@@ -13,18 +12,50 @@ void Renderer::initialize(const uint32_t width, const uint32_t height) {
     }
 }
 
-bool Renderer::render() {
+void render(
+    GLFWwindow* window, 
+    const glm::vec2 apple, 
+    const std::vector<glm::vec2> snake
+);
+{
     glfwPollEvents();
- 
+
     glClearColor(bgColor.r, bgColor.g, bgColor.b, bgColor.a);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    drawRectangle(glm::vec2(0.0f, 0.0f), glm::vec2(1.0f, 1.0f), glm::vec4(1.f, 0.f, 0.f, 1.0f));
-    drawRectangle(glm::vec2(0.1f, -0.1f), glm::vec2(1.0f, 1.0f), glm::vec4(0.f, 0.f, 1.f, 1.0f));
+    // apple
+    drawRectangle(
+        {
+            apple.x * (windowSize.x / gridSize),
+            apple.y * (windowSize.y / gridSize)
+        },
+        {
+            windowSize.x / (static_cast<int>(gridSize * 0.8f)),
+            windowSize.y / (static_cast<int>(gridSize * 0.8f)),
+        },
+        {
+            1.0, 0.0, 0.0, 1.0
+        }
+    );
+
+    for (auto pos : snake) {
+        drawRectangle(
+            {
+                apple.x * (windowSize.x / gridSize),
+                apple.y * (windowSize.y / gridSize)
+            },
+            {
+                windowSize.x / (static_cast<int>(gridSize * 0.8f)),
+                windowSize.y / (static_cast<int>(gridSize * 0.8f)),
+            },
+            {
+                1.0, 1.0, 0.0, 1.0
+            }
+        );
+    }
     
     glfwSwapBuffers(window);
 
-    return !glfwWindowShouldClose(window);
 }
 
 void Renderer::drawRectangle(glm::vec2 position, glm::vec2 size, glm::vec4 color) {    
@@ -49,34 +80,7 @@ void Renderer::drawRectangle(glm::vec2 position, glm::vec2 size, glm::vec4 color
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 }
 
-void Renderer::initializeWindow() {
-    
-    glfwSetErrorCallback([](int error, const char* description) {
-        std::cerr << "[GLFW ERROR " << error << "] "
-                  << description << '\n';
-    });
-   
-    auto init = glfwInit();
-    if (!init) {
-        SPP_THROW_ERROR("Failed to initialize GLFW");
-    }
-    
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    window = glfwCreateWindow(windowSize.x, windowSize.y, "Snake++", nullptr, nullptr);
-    if (!window) {
-        glfwTerminate();
-        SPP_THROW_ERROR("Failed to create GLFW window");
-    }
-
-    glfwMakeContextCurrent(window);
-    if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress)) {
-        SPP_THROW_ERROR("Failed to initialize GLAD");
-    }
-    glfwSwapInterval(1);
-}
 
 void Renderer::setupOpenGL() {
     

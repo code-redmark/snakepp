@@ -49,17 +49,12 @@ void main() {
 class Renderer {
 
 private:
-    GLFWwindow *window;
-    glm::vec2 windowSize;
-
     glm::vec4 bgColor = glm::vec4(0.0f, 0.5f, 0.0f, 1.0f);
 
     GLuint VAO, VBO, EBO;
     GLuint shaderProgram;
     
     void drawRectangle(glm::vec2 position, glm::vec2 size, glm::vec4 color);
-
-    void initializeWindow();
     void setupOpenGL();
     
     // Creates a VAO, VBO, and EBO for a rectangle and sets up the vertex attributes
@@ -67,7 +62,11 @@ private:
     void createShaderProgram(const char* vertexShaderSource, const char* fragmentShaderSource);
 
 public:
-    bool render();
+    void render(
+        GLFWwindow* window, 
+        const glm::vec2 apple, 
+        const std::vector<glm::vec2> snake
+    );
 
     void initialize(uint32_t width, uint32_t height);
 };
